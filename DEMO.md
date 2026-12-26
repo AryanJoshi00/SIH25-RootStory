@@ -14,7 +14,7 @@
 
 ### 1. Homepage Experience
 - **Hero Section**: Large scan button and introduction
-- **Features**: Overview of key capabilities
+- **Turmeric example**: One batch from field to shop, with its lab results
 - **Sample Products**: Click on any sample product card to explore
 - **FAQ Section**: Common questions and answers
 
@@ -50,9 +50,9 @@ Try these sample product codes:
 - **Recall Details**: Reason, date, affected products and instructions
 
 ### 5. About Page
-- **Mission**: Project goals and vision
-- **Team**: Expert profiles
-- **Technology**: Tech stack overview
+- **Problem**: Why herbs need a traceable record
+- **Team**: Who built it
+- **How much is real**: What works, what is sample data and the planned stack
 - **Demo contents**: What the sample data covers
 
 ## 🎯 Key Features to Demo
@@ -66,7 +66,7 @@ Try these sample product codes:
 ### Product Journey
 1. Navigate to any product page
 2. Scroll through the timeline
-3. Click on events to see detailed information
+3. Match the letters on the timeline to the pins on the map
 4. View the interactive map
 
 ### Lab Certificates
@@ -134,23 +134,12 @@ Try these sample product codes:
 }
 ```
 
-## 🎨 Design Highlights
+## 🎨 Design
 
-### Color Scheme
-- **Earth Tones**: Natural greens and browns
-- **Accent Colors**: Emerald green and amber
-- **Status Colors**: Green (safe), amber (warning), red (danger)
-
-### Typography
-- **Headings**: Nunito font family
-- **Body Text**: Inter font family
-- **Hierarchy**: Clear visual hierarchy
-
-### Components
-- **Cards**: Soft shadows and rounded corners
-- **Badges**: Color-coded status indicators
-- **Buttons**: Consistent styling and hover effects
-- **Maps**: Interactive with custom markers
+- **Sachets**: sample products are drawn as herb packs, with English and Hindi names and QR codes that really scan
+- **Root scrollbar**: grows, branches and flowers as you scroll; you can click or drag it
+- **Fonts**: Rozha One for headings, Mukta for text
+- **Colours**: leaf green, soil brown and turmeric
 
 ## 🚀 Deployment Ready
 

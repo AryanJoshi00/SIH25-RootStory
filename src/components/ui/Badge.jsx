@@ -1,37 +1,29 @@
-import { cn, getStatusBadgeClass } from '../../lib/utils';
+import { cn } from "../../lib/utils";
 
-const Badge = ({ 
-  children, 
-  className = '', 
-  variant = 'default',
-  status = null,
-  ...props 
-}) => {
-  const baseClasses = 'inline-flex items-center px-3 py-1 rounded-full text-sm font-medium';
-  
-  const variants = {
-    default: 'bg-gradient-to-r from-herb-100 to-mint-100 text-herb-800 border border-herb-200/50',
-    success: 'bg-gradient-to-r from-herb-100 to-mint-100 text-herb-800 border border-herb-200/50',
-    warning: 'bg-gradient-to-r from-amber-100 to-amber-200 text-amber-800 border border-amber-200/50',
-    error: 'bg-gradient-to-r from-red-100 to-red-200 text-red-800 border border-red-200/50',
-    info: 'bg-gradient-to-r from-blockchain-100 to-blockchain-200 text-blockchain-800 border border-blockchain-200/50'
-  };
-  
-  // If status is provided, use it to determine the variant
-  const finalVariant = status ? getStatusBadgeClass(status) : variants[variant];
-  
-  return (
-    <span
-      className={cn(
-        baseClasses,
-        finalVariant,
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </span>
-  );
+const colors = {
+  good: "bg-leaf-100 text-leaf-900",
+  waiting: "bg-turmeric-100 text-soil-900",
+  bad: "bg-red-100 text-red-900",
 };
+
+const kinds = {
+  certified: "good",
+  pass: "good",
+  safe: "good",
+  recalled: "bad",
+  fail: "bad",
+};
+
+const Badge = ({ status, className = "" }) => (
+  <span
+    className={cn(
+      "inline-block rounded px-2 py-0.5 text-sm sm:text-base font-semibold",
+      colors[kinds[status.toLowerCase()] || "waiting"],
+      className
+    )}
+  >
+    {status}
+  </span>
+);
 
 export default Badge;

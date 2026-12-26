@@ -186,7 +186,7 @@ const RootScrollbar = () => {
         </defs>
 
         {/* Air, soil and grass */}
-        <rect width={WIDTH} height={GROUND + 4} fill="#E7F6E0" />
+        <rect width={WIDTH} height={GROUND + 4} fill="#EEF5E9" />
         <path
           d={`M0,${GROUND + 1} Q9,${GROUND - 3} 18,${GROUND} T${WIDTH},${GROUND} V${height} H0 Z`}
           fill="url(#soil)"
@@ -247,7 +247,7 @@ const RootScrollbar = () => {
                 cy="-4"
                 rx="2.6"
                 ry="4"
-                fill="#FFC857"
+                fill="#E9A800"
                 transform={`rotate(${angle})`}
               />
             ))}

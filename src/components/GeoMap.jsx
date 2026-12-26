@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { MapPin } from "lucide-react";
+import { roleColor } from "../lib/roles";
 import { formatDate } from "../lib/utils";
 
 const GeoMap = ({ events = [], className = "" }) => {
@@ -35,7 +35,6 @@ const GeoMap = ({ events = [], className = "" }) => {
             height: 30px;
             border-radius: 50%;
             border: 3px solid white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -43,7 +42,7 @@ const GeoMap = ({ events = [], className = "" }) => {
             color: white;
             font-weight: bold;
           ">
-            ${getRoleInitial(role)}
+            ${role[0]}
           </div>
         `,
         iconSize: [30, 30],
@@ -51,42 +50,12 @@ const GeoMap = ({ events = [], className = "" }) => {
       });
     };
 
-    const getRoleInitial = (role) => {
-      switch (role.toLowerCase()) {
-        case "farmer":
-          return "F";
-        case "processor":
-          return "P";
-        case "lab":
-          return "L";
-        case "distributor":
-          return "D";
-        default:
-          return "?";
-      }
-    };
-
-    const getRoleColor = (role) => {
-      switch (role.toLowerCase()) {
-        case "farmer":
-          return "#10b981"; // emerald-500
-        case "processor":
-          return "#3b82f6"; // blue-500
-        case "lab":
-          return "#8b5cf6"; // purple-500
-        case "distributor":
-          return "#f59e0b"; // amber-500
-        default:
-          return "#6b7280"; // gray-500
-      }
-    };
-
     // Add markers for each event
     const markers = [];
     events.forEach((event) => {
       if (event.lat && event.lng) {
         const marker = L.marker([event.lat, event.lng], {
-          icon: createCustomIcon(event.role, getRoleColor(event.role)),
+          icon: createCustomIcon(event.role, roleColor(event.role)),
           alt: `${event.role}: ${event.locationName}`,
           title: `${event.role}: ${event.locationName}`,
         }).addTo(map);
@@ -95,11 +64,11 @@ const GeoMap = ({ events = [], className = "" }) => {
         const popupContent = `
           <div class="p-2">
             <div class="font-semibold text-sm mb-1">${event.role}</div>
-            <div class="text-xs text-gray-600 mb-1">${event.locationName}</div>
-            <div class="text-xs text-gray-500">${formatDate(event.date)}</div>
+            <div class="text-sm  mb-1">${event.locationName}</div>
+            <div class="text-sm ">${formatDate(event.date)}</div>
             ${
               event.description
-                ? `<div class="text-xs text-gray-700 mt-1">${event.description}</div>`
+                ? `<div class="text-sm  mt-1">${event.description}</div>`
                 : ""
             }
           </div>
@@ -126,24 +95,11 @@ const GeoMap = ({ events = [], className = "" }) => {
     };
   }, [events]);
 
-  if (!events || events.length === 0) {
-    return (
-      <div
-        className={`bg-earth-100 rounded-lg flex items-center justify-center h-64 ${className}`}
-      >
-        <div className="text-center">
-          <MapPin className="h-8 w-8 text-earth-400 mx-auto mb-2" />
-          <p className="text-gray-600">No location data available</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div
-      className={`relative isolate z-0 rounded-lg overflow-hidden border border-earth-200 ${className}`}
+      className={`relative isolate z-0 rounded-md overflow-hidden border border-soil-200 ${className}`}
     >
-      <div ref={mapRef} className="w-full h-full" />
+      <div ref={mapRef} className="w-full h-full min-h-[inherit]" />
     </div>
   );
 };

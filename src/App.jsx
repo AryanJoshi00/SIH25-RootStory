@@ -29,10 +29,10 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Router>
-        <div className="min-h-screen bg-earth-50">
+        <div className="min-h-screen">
           <Loader />
           <Layout>
-            <Suspense fallback={<div className="min-h-screen bg-earth-50" />}>
+            <Suspense fallback={<div className="min-h-screen" />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/scan" element={<ScanPage />} />
@@ -50,7 +50,7 @@ function App() {
             toastOptions={{
               duration: 4000,
               style: {
-                background: "#363636",
+                background: "#2B1D14",
                 color: "#fff",
               },
             }}

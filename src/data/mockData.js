@@ -2,6 +2,8 @@
 export const mockProducts = {
   "A123XY": {
     herbName: "Ashwagandha",
+    hindiName: "अश्वगंधा",
+    pack: { background: "#7F5227", text: "#FFFFFF" },
     batchCode: "A123XY",
     batchStatus: "Certified",
     recallStatus: "Safe",
@@ -60,6 +62,8 @@ export const mockProducts = {
   },
   "B456YZ": {
     herbName: "Turmeric",
+    hindiName: "हल्दी",
+    pack: { background: "#E9A800", text: "#2B1D14" },
     batchCode: "B456YZ",
     batchStatus: "Certified",
     recallStatus: "Safe",
@@ -117,6 +121,8 @@ export const mockProducts = {
   },
   "C789AB": {
     herbName: "Brahmi",
+    hindiName: "ब्राह्मी",
+    pack: { background: "#1A6932", text: "#FFFFFF" },
     batchCode: "C789AB",
     batchStatus: "Pending",
     recallStatus: "Safe",
@@ -152,6 +158,8 @@ export const mockProducts = {
   },
   "D999XX": {
     herbName: "Ginseng",
+    hindiName: "जिनसेंग",
+    pack: { background: "#8E2F1E", text: "#FFFFFF" },
     batchCode: "D999XX",
     batchStatus: "Recalled",
     recallStatus: "Recalled",

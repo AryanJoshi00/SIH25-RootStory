@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { QrCode, ArrowLeft, Camera, AlertCircle, CheckCircle } from "lucide-react";
+import { Camera } from "lucide-react";
 import Button from "../components/ui/Button";
 import QRScanner from "../components/QRScanner";
 import { mockProducts } from "../data/mockData";
@@ -8,28 +8,17 @@ import { extractCode } from "../lib/utils";
 
 const ScanPage = () => {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const [hasCamera, setHasCamera] = useState(null);
+  const [hasCamera, setHasCamera] = useState(true);
   const [manualCode, setManualCode] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Check if camera is available
     const checkCamera = async () => {
       try {
-        // Check if navigator.mediaDevices is available
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-          setHasCamera(false);
-          return;
-        }
-        
         const devices = await navigator.mediaDevices.enumerateDevices();
-        const videoDevices = devices.filter(
-          (device) => device.kind === "videoinput"
-        );
-        setHasCamera(videoDevices.length > 0);
-      } catch (error) {
-        console.error("Error checking camera:", error);
+        setHasCamera(devices.some((device) => device.kind === "videoinput"));
+      } catch {
         setHasCamera(false);
       }
     };
@@ -42,7 +31,7 @@ const ScanPage = () => {
     navigate(`/product/${code}`);
   };
 
-  const handleManualSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const code = extractCode(manualCode);
 
@@ -61,205 +50,89 @@ const ScanPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-earth-50 py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate("/")}
-            className="flex items-center space-x-2 text-sm md:text-base"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="whitespace-nowrap">
-              <span className="md:hidden">Home</span>
-              <span className="hidden md:inline">Back to Home</span>
-            </span>
-          </Button>
-          <h1 className="text-xl md:text-2xl font-display font-bold text-earth-900 whitespace-nowrap">
-            Scan QR Code
-          </h1>
-          <div className="w-20"></div> {/* Spacer for centering */}
-        </div>
+    <section className="bg-leaf-50 min-h-[75vh]">
+      <div className="page py-14 md:py-20">
+        <h1 className="font-display text-5xl md:text-7xl leading-none text-leaf-900">
+          Scan a code
+        </h1>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column - Scanner and Manual Entry */}
-          <div className="space-y-6 order-1 lg:order-1">
-            {/* Camera Scanner Section */}
-            <div className="card p-6">
-              <h2 className="text-2xl font-display font-semibold text-gray-900 mb-4 flex items-center">
-                <Camera className="w-6 h-6 mr-3 text-herbal-green" />
-                Camera Scanner
-              </h2>
+        <div className="mt-10 grid lg:grid-cols-2 gap-12 lg:gap-20">
+          <div className="min-w-0">
+            {hasCamera ? (
+              <>
+                <p className="text-xl mb-5 max-w-md">
+                  Hold the QR code flat, in good light, and fill the frame with
+                  it.
+                </p>
+                <Button onClick={() => setIsScannerOpen(true)}>
+                  <Camera className="w-5 h-5" aria-hidden="true" />
+                  Open camera
+                </Button>
+              </>
+            ) : (
+              <p className="text-xl max-w-md">
+                We can't find a camera on this device. Type the code instead.
+              </p>
+            )}
 
-              {hasCamera === false ? (
-                <div className="text-center py-12">
-                  <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600 mb-4">Camera not available</p>
-                  <p className="text-sm text-gray-500">
-                    Please use manual entry below
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="relative bg-gray-900 rounded-lg overflow-hidden">
-                    <div className="w-full h-64 bg-gray-800 flex items-center justify-center">
-                      <div className="text-center text-white">
-                        <Camera className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm opacity-75">Camera preview will appear here</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex space-x-4">
-                    <button
-                      onClick={() => setIsScannerOpen(true)}
-                      className="flex-1 flex items-center justify-center space-x-2 bg-herb-700 hover:bg-herb-800 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                    >
-                      <Camera className="w-5 h-5" />
-                          <span>Start Scanning</span>
-                    </button>
-                  </div>
-                </div>
+            <form onSubmit={handleSubmit} className="mt-10 max-w-md">
+              <label htmlFor="manualCode" className="block text-lg font-semibold mb-2">
+                Or type the code printed on the pack
+              </label>
+              <div className="flex flex-wrap gap-3">
+                <input
+                  type="text"
+                  id="manualCode"
+                  value={manualCode}
+                  onChange={(e) => chooseCode(e.target.value)}
+                  placeholder="A123XY"
+                  className="flex-1 min-w-0 w-24 px-4 py-2.5 text-lg bg-white border border-soil-400 rounded-md placeholder:text-soil-400"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "manualCodeError" : undefined}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <Button type="submit" variant="outline">
+                  Find batch
+                </Button>
+              </div>
+              {error && (
+                <p id="manualCodeError" role="alert" className="mt-2 text-lg text-red-800">
+                  {error}
+                </p>
               )}
-            </div>
-
-            {/* Manual Entry Section */}
-            <div className="card p-6">
-              <h2 className="text-2xl font-display font-semibold text-gray-900 mb-4 flex items-center">
-                <QrCode className="w-6 h-6 mr-3 text-herbal-green" />
-                Manual Entry
-              </h2>
-
-              <form onSubmit={handleManualSubmit} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="manualCode"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Product Code
-                  </label>
-                  <input
-                    type="text"
-                    id="manualCode"
-                    value={manualCode}
-                    onChange={(e) => chooseCode(e.target.value)}
-                    placeholder="e.g. A123XY"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-herbal-green focus:border-transparent transition-all duration-200"
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={error ? "manualCodeError" : undefined}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  {error && (
-                    <p id="manualCodeError" role="alert" className="mt-2 text-sm text-red-700">
-                      {error}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={!manualCode.trim()}
-                  className="w-full flex items-center justify-center space-x-2 bg-herb-700 hover:bg-herb-800 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                >
-                  <CheckCircle className="w-5 h-5" />
-                      <span>Search Product</span>
-                </button>
-              </form>
-            </div>
+            </form>
           </div>
 
-          {/* Right Column - Instructions and Sample Codes */}
-          <div className="space-y-6 order-2 lg:order-2">
-            {/* How to Use */}
-            <div className="card p-6 bg-herbal-green/5 border border-herbal-green/20">
-              <h2 className="text-lg font-display font-semibold text-gray-900 mb-3">
-                How to Use
-              </h2>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li className="flex items-start space-x-2">
-                  <div className="w-2 h-2 bg-herbal-green rounded-full mt-2 flex-shrink-0"></div>
-                  <span>
-                    Point your camera at the QR code on the product packaging
-                  </span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <div className="w-2 h-2 bg-herbal-green rounded-full mt-2 flex-shrink-0"></div>
-                  <span>
-                    Ensure good lighting and steady hands for best results
-                  </span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <div className="w-2 h-2 bg-herbal-green rounded-full mt-2 flex-shrink-0"></div>
-                  <span>
-                    Alternatively, enter the product code manually above
-                  </span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <div className="w-2 h-2 bg-herbal-green rounded-full mt-2 flex-shrink-0"></div>
-                  <span>View complete traceability and lab test results</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Scanning Tips */}
-            <div className="card p-6">
-              <h2 className="text-lg font-display font-semibold text-gray-900 mb-4">
-                Scanning Tips
-              </h2>
-              <ul className="space-y-2 text-sm text-gray-600">
-                <li className="flex items-start space-x-2">
-                  <span className="text-herb-700 mt-1">•</span>
-                  <span>Ensure good lighting for better scanning</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-herb-700 mt-1">•</span>
-                  <span>
-                    Hold your device steady and at a comfortable distance
-                  </span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-herb-700 mt-1">•</span>
-                  <span>Make sure the QR code is not damaged or dirty</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-herb-700 mt-1">•</span>
-                  <span>Allow camera permissions when prompted</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Sample Codes */}
-            <div className="card p-6">
-              <h2 className="text-lg font-display font-semibold text-gray-900 mb-3">
-                Try Sample Codes
-              </h2>
-              <div className="space-y-2">
-                {Object.values(mockProducts).map((product) => (
+          <div>
+            <h2 className="text-2xl font-semibold">No pack to hand?</h2>
+            <p className="text-lg mt-1 mb-4">Fill in one of these sample codes.</p>
+            <ul className="border-t border-soil-400">
+              {Object.values(mockProducts).map((product) => (
+                <li key={product.batchCode} className="border-b border-soil-200">
                   <button
-                    key={product.batchCode}
                     type="button"
                     onClick={() => chooseCode(product.batchCode)}
-                    className="w-full text-left px-3 py-3 bg-gray-50 hover:bg-herbal-green/10 rounded-lg transition-colors duration-200 text-sm font-mono"
+                    className="w-full flex gap-x-4 flex-wrap py-3 text-left text-lg hover:bg-leaf-100"
                   >
-                    {product.batchCode} - {product.herbName}
+                    <span className="font-semibold w-24">{product.batchCode}</span>
+                    <span>{product.herbName}</span>
+                    <span lang="hi" className="text-soil-600">{product.hindiName}</span>
                   </button>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* QR Scanner Modal */}
       <QRScanner
         isOpen={isScannerOpen}
         onScan={handleScan}
         onClose={() => setIsScannerOpen(false)}
       />
-    </div>
+    </section>
   );
 };
 

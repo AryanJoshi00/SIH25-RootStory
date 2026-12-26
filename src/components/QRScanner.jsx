@@ -81,11 +81,11 @@ const CameraView = ({ onScan, onClose }) => {
   if (status === "error") {
     return (
       <div className="text-center py-8" role="alert">
-        <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-earth-900 mb-2">
-          Camera Not Available
+        <AlertCircle className="h-12 w-12 text-red-800 mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-soil-900 mb-2">
+          Camera not available
         </h3>
-        <p className="text-gray-600 mb-6">
+        <p className="text-soil-600 mb-6">
           {message} You can also type the code by hand.
         </p>
         <div className="flex gap-3 justify-center">
@@ -93,7 +93,7 @@ const CameraView = ({ onScan, onClose }) => {
             Close
           </Button>
           <Button onClick={handleRetry} variant="primary">
-            Try Again
+            Try again
           </Button>
         </div>
       </div>
@@ -103,7 +103,7 @@ const CameraView = ({ onScan, onClose }) => {
   return (
     <div className="space-y-4">
       {/* Camera Preview */}
-      <div className="relative bg-gray-900 rounded-lg overflow-hidden aspect-square max-h-[50vh] w-full">
+      <div className="relative bg-soil-900 rounded-lg overflow-hidden aspect-square max-h-[50vh] w-full">
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
@@ -112,19 +112,19 @@ const CameraView = ({ onScan, onClose }) => {
         />
         {status === "scanning" && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="h-3/5 aspect-square border-4 border-emerald-500 rounded-lg animate-pulse"></div>
+            <div className="h-3/5 aspect-square border-4 border-turmeric-500 rounded-lg"></div>
           </div>
         )}
       </div>
 
       {/* Instructions */}
       <div className="text-center" role="status">
-        <Camera className="h-8 w-8 text-emerald-600 mx-auto mb-2" />
-        <p className="text-sm text-gray-600">
+        <Camera className="h-8 w-8 text-leaf-700 mx-auto mb-2" />
+        <p className=" text-soil-600">
           {message ||
             (status === "scanning"
               ? "Position the QR code within the frame to scan"
-              : "Starting camera...")}
+              : "Starting camera")}
         </p>
       </div>
 
@@ -141,15 +141,15 @@ const QRScanner = ({ onScan, onClose, isOpen = false }) => (
       <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/75" />
       <Dialog.Content
         aria-describedby={undefined}
-        className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl max-w-md w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto"
+        className="fixed left-1/2 top-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 bg-white rounded-md max-w-md w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between p-4 border-b border-earth-200">
-          <Dialog.Title className="text-lg font-semibold text-earth-900">
-            Scan QR Code
+        <div className="flex items-center justify-between p-4 border-b border-soil-200">
+          <Dialog.Title className="text-lg font-semibold text-soil-900">
+            Scan a code
           </Dialog.Title>
           <Dialog.Close
             aria-label="Close scanner"
-            className="p-3 hover:bg-earth-100 rounded-lg transition-colors"
+            className="p-3 hover:bg-soil-100 rounded-lg transition-colors"
           >
             <X className="h-5 w-5" />
           </Dialog.Close>
