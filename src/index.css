@@ -32,7 +32,7 @@
     }
 
     body {
-      padding-right: 20px;
+      padding-right: 36px;
     }
   }
 
@@ -200,11 +200,17 @@
     position: fixed;
     right: 0;
     top: 64px;
-    width: 20px;
-    height: calc(100vh - 64px);
-    pointer-events: none;
+    bottom: 0;
+    width: 36px;
     z-index: 40;
-    background: #000;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    box-shadow: -2px 0 8px rgba(67, 42, 26, 0.18);
+  }
+
+  .root-scrollbar:active {
+    cursor: grabbing;
   }
 
   @media (min-width: 768px) {
@@ -213,63 +219,40 @@
     }
   }
 
-  .root-svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .root-path {
-    fill: none;
-    stroke: #8B4513;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 4px rgba(139, 69, 19, 0.3));
-  }
-
-  .root-progress {
-    fill: none;
-    stroke: url(#rootGradient);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
-    filter: drop-shadow(0 0 8px rgba(76, 175, 80, 0.5));
-  }
-
-  .branch-path {
-    fill: none;
-    stroke: url(#branchGradient);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    opacity: 0;
-    filter: drop-shadow(0 0 4px rgba(139, 195, 74, 0.3));
-  }
-
-  .root-tip {
-    r: 2;
-    fill: url(#tipGradient);
-    opacity: 0;
-    filter: drop-shadow(0 0 8px rgba(76, 175, 80, 0.6));
-  }
-
-  @keyframes tipPulse {
-    0%, 100% { 
-      r: 2; 
-      opacity: 0.8; 
-    }
-    50% { 
-      r: 3; 
-      opacity: 1; 
+  @media print {
+    .root-scrollbar {
+      display: none;
     }
   }
 
-  .root-tip.active {
-    animation: tipPulse 2s ease-in-out infinite;
+  .root-scrollbar svg {
+    display: block;
+  }
+
+  .rootlet {
+    fill: none;
+    stroke: #e6cc9c;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .rootlet path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .root-tip-glow {
+    animation: tip-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes tip-pulse {
+    0%,
+    100% {
+      transform: scale(0.85);
+    }
+    50% {
+      transform: scale(1.2);
+    }
   }
 
   /* Try It Now Section Styles */
