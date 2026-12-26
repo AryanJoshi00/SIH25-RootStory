@@ -6,6 +6,8 @@
 
 Built for Smart India Hackathon 2025. It is a front-end prototype: the product journeys, lab results, recalls and hashes come from sample data, and there is no live blockchain or backend behind it.
 
+![RootStory home page](docs/screenshots/rootstory.jpg)
+
 ## What you can do
 
 - Scan a QR code with your camera
@@ -34,3 +36,7 @@ cd rootstory
 npm install
 npm run dev
 ```
+
+## License
+
+[MIT License](LICENSE).
