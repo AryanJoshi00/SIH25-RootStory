@@ -31,8 +31,8 @@ React, Vite, Tailwind CSS, React Router, Leaflet, ZXing.
 ## Run it
 
 ```bash
-git clone https://github.com/AryanJoshi00/rootstory.git
-cd rootstory
+git clone https://github.com/AryanJoshi00/SIH25-RootStory.git
+cd SIH25-RootStory
 npm install
 npm run dev
 ```
