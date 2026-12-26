@@ -20,15 +20,30 @@
     overflow-x: hidden;
   }
 
-  /* Hide default scrollbar */
-  ::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
+  /* The root scrollbar replaces the default one on wider screens */
+  @media (min-width: 768px) {
+    html {
+      scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar {
+      width: 0;
+      background: transparent;
+    }
+
+    body {
+      padding-right: 20px;
+    }
   }
 
-  /* For Firefox */
-  html {
-    scrollbar-width: none;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 
   /* Ensure fixed positioning works properly */
@@ -48,7 +63,7 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-gradient-to-r from-herb-500 to-mint-500 hover:from-herb-600 hover:to-mint-600 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-400 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5;
+    @apply bg-gradient-to-r from-herb-700 to-mint-700 hover:from-herb-800 hover:to-mint-800 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5;
   }
 
   .btn-secondary {
@@ -126,7 +141,7 @@
   .btn-scan {
     position: relative;
     overflow: hidden;
-    @apply bg-gradient-to-r from-herb-500 to-mint-500 hover:from-herb-600 hover:to-mint-600 text-white font-medium px-8 py-4 rounded-2xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-400 focus:ring-offset-2 shadow-2xl hover:shadow-2xl transform hover:-translate-y-1;
+    @apply bg-gradient-to-r from-herb-700 to-mint-700 hover:from-herb-800 hover:to-mint-800 text-white font-medium px-8 py-4 rounded-2xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-2xl hover:shadow-2xl transform hover:-translate-y-1;
   }
 
   .btn-scan::before {
@@ -181,6 +196,7 @@
 
   /* Root Scrollbar Styles */
   .root-scrollbar {
+    display: none;
     position: fixed;
     right: 0;
     top: 64px;
@@ -189,6 +205,12 @@
     pointer-events: none;
     z-index: 40;
     background: #000;
+  }
+
+  @media (min-width: 768px) {
+    .root-scrollbar {
+      display: block;
+    }
   }
 
   .root-svg {
@@ -262,51 +284,6 @@
     background-size: 20px 20px;
   }
 
-  .carousel-container {
-    display: flex;
-    gap: 1.5rem;
-    overflow-x: hidden;
-    overflow-y: visible;
-    padding: 2rem 2rem;
-    margin: 0 -2rem;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    animation: scroll-left 40s linear infinite;
-    width: 200%;
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-  }
-
-  .carousel-container * {
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-  }
-
-  @keyframes scroll-left {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
-  .carousel-container:hover {
-    animation-play-state: paused;
-  }
-
-  .carousel-container.dragging {
-    animation-play-state: paused;
-  }
-
-  .carousel-container::-webkit-scrollbar {
-    display: none;
-  }
-
   .product-card {
     background: white;
     border-radius: 1rem;
@@ -340,11 +317,18 @@
     background-color: rgba(50, 183, 104, 0.2);
   }
 
-  .group-hover\:bg-herbal-green\/20:hover {
+  .group:hover .group-hover\:bg-herbal-green\/20 {
     background-color: rgba(50, 183, 104, 0.2);
   }
 
-  .group-hover\:text-herbal-green:hover {
-    color: #32B768;
+  .group:hover .group-hover\:text-herbal-green {
+    color: #228344;
   }
+}
+
+/* Bigger zoom buttons for touch. Outside @layer, or Tailwind drops the Leaflet classes. */
+.leaflet-container .leaflet-control-zoom.leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
 }

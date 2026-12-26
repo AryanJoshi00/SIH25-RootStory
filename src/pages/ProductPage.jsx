@@ -6,7 +6,9 @@ import {
   MapPin,
   AlertTriangle,
   CheckCircle,
-  ExternalLink,
+  Clock,
+  ArrowRight,
+  Copy,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import { Card, CardContent, CardHeader } from "../components/ui/Card";
@@ -14,11 +16,13 @@ import Badge from "../components/ui/Badge";
 import EventTimeline from "../components/EventTimeline";
 import GeoMap from "../components/GeoMap";
 import CertificateBadge from "../components/CertificateBadge";
+import SampleDataNote from "../components/SampleDataNote";
 import { mockApi } from "../data/mockData";
+import { copyText } from "../lib/utils";
 import toast from "react-hot-toast";
 
 const ProductPage = () => {
-  const { code } = useParams();
+  const code = useParams().code.toUpperCase();
   const navigate = useNavigate();
 
   const {
@@ -28,7 +32,6 @@ const ProductPage = () => {
   } = useQuery({
     queryKey: ["product", code],
     queryFn: () => mockApi.getProduct(code),
-    retry: 1,
   });
 
   const handleRecallCheck = () => {
@@ -65,14 +68,14 @@ const ProductPage = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center py-16">
             <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold text-earth-900 mb-4">
+            <h1 className="text-2xl font-semibold text-earth-900 mb-4">
               Product Not Found
-            </h2>
-            <p className="text-earth-600 mb-8">
+            </h1>
+            <p className="text-gray-600 mb-8">
               The product code "{code}" could not be found. Please check the QR
               code and try again.
             </p>
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-wrap gap-4 justify-center">
               <Button onClick={() => navigate("/scan")}>Scan Again</Button>
               <Button variant="outline" onClick={() => navigate("/")}>
                 Go Home
@@ -86,6 +89,28 @@ const ProductPage = () => {
 
   const isRecalled = product.recallStatus === "Recalled";
 
+  const certification = {
+    Certified: {
+      icon: CheckCircle,
+      circle: "bg-emerald-100",
+      iconColor: "text-emerald-600",
+      text: "This product meets all organic certification standards",
+    },
+    Pending: {
+      icon: Clock,
+      circle: "bg-amber-100",
+      iconColor: "text-amber-700",
+      text: "Lab testing for this batch is not finished yet",
+    },
+    Recalled: {
+      icon: AlertTriangle,
+      circle: "bg-red-100",
+      iconColor: "text-red-600",
+      text: "This batch failed testing and was recalled",
+    },
+  }[product.batchStatus];
+  const CertificationIcon = certification.icon;
+
   return (
     <div className="min-h-screen bg-earth-50 py-8 px-4">
       <div className="max-w-6xl mx-auto">
@@ -94,30 +119,33 @@ const ProductPage = () => {
           <Button
             variant="ghost"
             onClick={() => navigate("/")}
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-2 !px-3 sm:!px-6"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Home</span>
+            <span className="sm:hidden">Home</span>
+            <span className="hidden sm:inline">Back to Home</span>
           </Button>
           <div className="text-center">
             <h1 className="text-2xl font-display font-bold text-earth-900">
               {product.herbName}
             </h1>
-            <p className="text-earth-600">Batch: {product.batchCode}</p>
+            <p className="text-gray-600">Batch: {product.batchCode}</p>
           </div>
-          <div className="w-32"></div> {/* Spacer for centering */}
+          <div className="w-16 sm:w-32"></div> {/* Spacer for centering */}
         </div>
+
+        <SampleDataNote className="mb-8" />
 
         {/* Recall Alert */}
         {isRecalled && (
           <Card className="mb-8 border-red-200 bg-red-50">
-            <CardContent>
+            <CardContent className="pt-6">
               <div className="flex items-start space-x-4">
                 <AlertTriangle className="h-6 w-6 text-red-600 flex-shrink-0 mt-1" />
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-red-900 mb-2">
+                  <h2 className="text-lg font-semibold text-red-900 mb-2">
                     Product Recall Alert
-                  </h3>
+                  </h2>
                   <p className="text-red-800 mb-4">
                     This product batch has been recalled. Please do not consume
                     and return to place of purchase.
@@ -128,7 +156,7 @@ const ProductPage = () => {
                     className="flex items-center space-x-2"
                   >
                     <span>View Recall Details</span>
-                    <ExternalLink className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -150,9 +178,11 @@ const ProductPage = () => {
                     <Badge status={product.batchStatus}>
                       {product.batchStatus}
                     </Badge>
-                    <Badge status={product.recallStatus}>
-                      {product.recallStatus}
-                    </Badge>
+                    {product.recallStatus !== product.batchStatus && (
+                      <Badge status={product.recallStatus}>
+                        {product.recallStatus}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -162,13 +192,13 @@ const ProductPage = () => {
                     <h3 className="font-medium text-earth-900 mb-2">
                       Herb Name
                     </h3>
-                    <p className="text-earth-600">{product.herbName}</p>
+                    <p className="text-gray-600">{product.herbName}</p>
                   </div>
                   <div>
                     <h3 className="font-medium text-earth-900 mb-2">
                       Batch Code
                     </h3>
-                    <p className="text-earth-600 font-mono">
+                    <p className="text-gray-600 font-mono">
                       {product.batchCode}
                     </p>
                   </div>
@@ -176,7 +206,7 @@ const ProductPage = () => {
                     <h3 className="font-medium text-earth-900 mb-2">
                       Blockchain Hash
                     </h3>
-                    <p className="text-earth-600 font-mono text-sm break-all">
+                    <p className="text-gray-600 font-mono text-sm break-all">
                       {product.blockchainHash}
                     </p>
                   </div>
@@ -191,7 +221,7 @@ const ProductPage = () => {
                           style={{ width: `${product.sustainabilityScore}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm text-earth-600">
+                      <span className="text-sm text-gray-600">
                         {product.sustainabilityScore}%
                       </span>
                     </div>
@@ -246,15 +276,15 @@ const ProductPage = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-center">
-                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="h-8 w-8 text-emerald-600" />
+                  <div
+                    className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${certification.circle}`}
+                  >
+                    <CertificationIcon className={`h-8 w-8 ${certification.iconColor}`} />
                   </div>
                   <h3 className="font-semibold text-earth-900 mb-2">
                     {product.organicCertification}
                   </h3>
-                  <p className="text-sm text-earth-600">
-                    This product meets all organic certification standards
-                  </p>
+                  <p className="text-sm text-gray-600">{certification.text}</p>
                 </div>
               </CardContent>
             </Card>
@@ -281,19 +311,8 @@ const ProductPage = () => {
                     variant="outline"
                     onClick={async () => {
                       try {
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                          await navigator.clipboard.writeText(product.blockchainHash);
-                          toast.success("Blockchain hash copied to clipboard");
-                        } else {
-                          // Fallback for older browsers
-                          const textArea = document.createElement('textarea');
-                          textArea.value = product.blockchainHash;
-                          document.body.appendChild(textArea);
-                          textArea.select();
-                          document.execCommand('copy');
-                          document.body.removeChild(textArea);
-                          toast.success("Blockchain hash copied to clipboard");
-                        }
+                        await copyText(product.blockchainHash);
+                        toast.success("Blockchain hash copied to clipboard");
                       } catch (error) {
                         console.error("Failed to copy to clipboard:", error);
                         toast.error("Failed to copy to clipboard");
@@ -301,7 +320,7 @@ const ProductPage = () => {
                     }}
                     className="w-full flex items-center justify-center space-x-2"
                   >
-                    <ExternalLink className="h-4 w-4" />
+                    <Copy className="h-4 w-4" />
                     <span>Copy Blockchain Hash</span>
                   </Button>
                 </div>

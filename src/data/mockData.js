@@ -149,6 +149,52 @@ export const mockProducts = {
     blockchainHash: "0x3c4d5e6f7890abcdef1234567890abcdef123456",
     sustainabilityScore: 88,
     organicCertification: "Kerala Organic Certified"
+  },
+  "D999XX": {
+    herbName: "Ginseng",
+    batchCode: "D999XX",
+    batchStatus: "Recalled",
+    recallStatus: "Recalled",
+    events: [
+      {
+        id: 1,
+        role: "Farmer",
+        locationName: "Shimla, Himachal Pradesh",
+        lat: 31.1,
+        lng: 77.17,
+        date: "2025-09-02",
+        description: "Ginseng roots harvested",
+        details: "Roots harvested, sorted and packed for transport."
+      },
+      {
+        id: 2,
+        role: "Processor",
+        locationName: "Chandigarh",
+        lat: 30.73,
+        lng: 76.78,
+        date: "2025-09-05",
+        description: "Roots dried and ground to powder",
+        details: "Powder packed for retail and for capsules."
+      },
+      {
+        id: 3,
+        role: "Lab",
+        locationName: "Delhi",
+        lat: 28.61,
+        lng: 77.21,
+        date: "2025-09-11",
+        description: "Routine testing found contamination",
+        details: "Microbial contamination was above the limit, so the batch was recalled."
+      }
+    ],
+    certificates: [
+      { type: "Pesticide", status: "PASS", value: "ND", limit: "<0.01ppm" },
+      { type: "DNA", status: "PASS", value: "Authentic", limit: "100% match" },
+      { type: "Microbial", status: "FAIL", value: "Detected", limit: "Absent" }
+    ],
+    blockchainHash: "0x4d5e6f7890abcdef1234567890abcdef12345678",
+    sustainabilityScore: 74,
+    organicCertification: "Certification withdrawn"
   }
 };
 
@@ -160,8 +206,7 @@ export const mockRecalls = {
     recallReason: "Contamination detected during routine testing",
     recallDate: "2025-09-11",
     affectedProducts: ["Ginseng Root Powder 100g", "Ginseng Capsules 60ct"],
-    instructions: "Please return product to place of purchase for full refund. Do not consume.",
-    contactInfo: "Call 1-800-HERB-SAFE for more information"
+    instructions: "Please return product to place of purchase for full refund. Do not consume."
   }
 };
 
@@ -183,6 +228,9 @@ export const mockApi = {
     await new Promise(resolve => setTimeout(resolve, 800));
     
     const recall = mockRecalls[batchCode];
+    if (!recall && !mockProducts[batchCode]) {
+      throw new Error(`Batch ${batchCode} not found`);
+    }
     if (!recall) {
       return {
         batchCode,

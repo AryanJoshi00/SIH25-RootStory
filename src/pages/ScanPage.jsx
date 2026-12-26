@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { QrCode, ArrowLeft, Camera, AlertCircle, CheckCircle } from "lucide-react";
 import Button from "../components/ui/Button";
 import QRScanner from "../components/QRScanner";
-import toast from "react-hot-toast";
+import { mockProducts } from "../data/mockData";
+import { extractCode } from "../lib/utils";
 
 const ScanPage = () => {
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [hasCamera, setHasCamera] = useState(null);
   const [manualCode, setManualCode] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,41 +38,26 @@ const ScanPage = () => {
   }, []);
 
   const handleScan = (code) => {
-    console.log("ScanPage: Received code:", code);
     setIsScannerOpen(false);
-    toast.success("QR Code scanned successfully!");
-    
-    // Navigate immediately without delay
-    navigate(`/product/${code}`, { replace: true });
+    navigate(`/product/${code}`);
   };
 
-  const handleManualSubmit = async (e) => {
+  const handleManualSubmit = (e) => {
     e.preventDefault();
-    if (!manualCode.trim()) {
-      toast.error("Please enter a product code");
-      return;
-    }
+    const code = extractCode(manualCode);
 
-    try {
-      setIsLoading(true);
-      // Simulate API call - in real app, this would verify the code
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Validate the code format (should be like A123XY, B456YZ, etc.)
-      const isValidCode = /^[A-Z]\d{3}[A-Z]{2}$/.test(manualCode.trim());
-      
-      if (isValidCode) {
-        toast.success("✅ Product code verified! Redirecting...");
-        navigate(`/product/${manualCode.trim()}`);
-      } else {
-        toast.error("❌ Invalid product code. Please check and try again.");
-      }
-    } catch (error) {
-      console.error("Error verifying manual code:", error);
-      toast.error("❌ Failed to verify product code. Please try again.");
-    } finally {
-      setIsLoading(false);
+    if (!code) {
+      setError("Enter a code like A123XY: one letter, three numbers, two letters.");
+    } else if (!mockProducts[code]) {
+      setError(`No product found for ${code}. Try one of the sample codes.`);
+    } else {
+      navigate(`/product/${code}`);
     }
+  };
+
+  const chooseCode = (code) => {
+    setManualCode(code);
+    setError("");
   };
 
   return (
@@ -128,17 +114,10 @@ const ScanPage = () => {
                   <div className="flex space-x-4">
                     <button
                       onClick={() => setIsScannerOpen(true)}
-                      disabled={isLoading}
-                      className="flex-1 flex items-center justify-center space-x-2 bg-herb-400 hover:bg-herb-500 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-400 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                      className="flex-1 flex items-center justify-center space-x-2 bg-herb-700 hover:bg-herb-800 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                     >
-                      {isLoading ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      ) : (
-                        <>
-                          <Camera className="w-5 h-5" />
+                      <Camera className="w-5 h-5" />
                           <span>Start Scanning</span>
-                        </>
-                      )}
                     </button>
                   </div>
                 </div>
@@ -158,32 +137,35 @@ const ScanPage = () => {
                     htmlFor="manualCode"
                     className="block text-sm font-medium text-gray-700 mb-2"
                   >
-                    Product Code or QR Data
+                    Product Code
                   </label>
                   <input
                     type="text"
                     id="manualCode"
                     value={manualCode}
-                    onChange={(e) => setManualCode(e.target.value)}
-                    placeholder="Enter product code (e.g., A123XY, B456YZ)"
+                    onChange={(e) => chooseCode(e.target.value)}
+                    placeholder="e.g. A123XY"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-herbal-green focus:border-transparent transition-all duration-200"
-                    disabled={isLoading}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "manualCodeError" : undefined}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    spellCheck={false}
                   />
+                  {error && (
+                    <p id="manualCodeError" role="alert" className="mt-2 text-sm text-red-700">
+                      {error}
+                    </p>
+                  )}
                 </div>
 
                 <button
                   type="submit"
-                  disabled={isLoading || !manualCode.trim()}
-                  className="w-full flex items-center justify-center space-x-2 bg-herb-400 hover:bg-herb-500 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-400 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                  disabled={!manualCode.trim()}
+                  className="w-full flex items-center justify-center space-x-2 bg-herb-700 hover:bg-herb-800 text-white font-medium px-6 py-3 rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-herb-700 focus:ring-offset-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                 >
-                  {isLoading ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  ) : (
-                    <>
-                      <CheckCircle className="w-5 h-5" />
+                  <CheckCircle className="w-5 h-5" />
                       <span>Search Product</span>
-                    </>
-                  )}
                 </button>
               </form>
             </div>
@@ -193,9 +175,9 @@ const ScanPage = () => {
           <div className="space-y-6 order-2 lg:order-2">
             {/* How to Use */}
             <div className="card p-6 bg-herbal-green/5 border border-herbal-green/20">
-              <h3 className="text-lg font-display font-semibold text-gray-900 mb-3">
+              <h2 className="text-lg font-display font-semibold text-gray-900 mb-3">
                 How to Use
-              </h3>
+              </h2>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li className="flex items-start space-x-2">
                   <div className="w-2 h-2 bg-herbal-green rounded-full mt-2 flex-shrink-0"></div>
@@ -224,26 +206,26 @@ const ScanPage = () => {
 
             {/* Scanning Tips */}
             <div className="card p-6">
-              <h3 className="text-lg font-display font-semibold text-gray-900 mb-4">
+              <h2 className="text-lg font-display font-semibold text-gray-900 mb-4">
                 Scanning Tips
-              </h3>
+              </h2>
               <ul className="space-y-2 text-sm text-gray-600">
                 <li className="flex items-start space-x-2">
-                  <span className="text-herbal-green mt-1">•</span>
+                  <span className="text-herb-700 mt-1">•</span>
                   <span>Ensure good lighting for better scanning</span>
                 </li>
                 <li className="flex items-start space-x-2">
-                  <span className="text-herbal-green mt-1">•</span>
+                  <span className="text-herb-700 mt-1">•</span>
                   <span>
                     Hold your device steady and at a comfortable distance
                   </span>
                 </li>
                 <li className="flex items-start space-x-2">
-                  <span className="text-herbal-green mt-1">•</span>
+                  <span className="text-herb-700 mt-1">•</span>
                   <span>Make sure the QR code is not damaged or dirty</span>
                 </li>
                 <li className="flex items-start space-x-2">
-                  <span className="text-herbal-green mt-1">•</span>
+                  <span className="text-herb-700 mt-1">•</span>
                   <span>Allow camera permissions when prompted</span>
                 </li>
               </ul>
@@ -251,28 +233,20 @@ const ScanPage = () => {
 
             {/* Sample Codes */}
             <div className="card p-6">
-              <h3 className="text-lg font-display font-semibold text-gray-900 mb-3">
+              <h2 className="text-lg font-display font-semibold text-gray-900 mb-3">
                 Try Sample Codes
-              </h3>
+              </h2>
               <div className="space-y-2">
-                <button
-                  onClick={() => setManualCode("A123XY")}
-                  className="w-full text-left px-3 py-2 bg-gray-50 hover:bg-herbal-green/10 rounded-lg transition-colors duration-200 text-sm font-mono"
-                >
-                  A123XY - Ashwagandha Root Powder
-                </button>
-                <button
-                  onClick={() => setManualCode("B456YZ")}
-                  className="w-full text-left px-3 py-2 bg-gray-50 hover:bg-herbal-green/10 rounded-lg transition-colors duration-200 text-sm font-mono"
-                >
-                  B456YZ - Turmeric Curcumin Powder
-                </button>
-                <button
-                  onClick={() => setManualCode("C789AB")}
-                  className="w-full text-left px-3 py-2 bg-gray-50 hover:bg-herbal-green/10 rounded-lg transition-colors duration-200 text-sm font-mono"
-                >
-                  C789AB - Brahmi Leaf Extract
-                </button>
+                {Object.values(mockProducts).map((product) => (
+                  <button
+                    key={product.batchCode}
+                    type="button"
+                    onClick={() => chooseCode(product.batchCode)}
+                    className="w-full text-left px-3 py-3 bg-gray-50 hover:bg-herbal-green/10 rounded-lg transition-colors duration-200 text-sm font-mono"
+                  >
+                    {product.batchCode} - {product.herbName}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

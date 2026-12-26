@@ -4,18 +4,17 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle,
-  Phone,
-  Mail,
-  ExternalLink,
+  QrCode,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import { Card, CardContent, CardHeader } from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
+import SampleDataNote from "../components/SampleDataNote";
 import { mockApi } from "../data/mockData";
-import toast from "react-hot-toast";
+import { formatDate } from "../lib/utils";
 
 const RecallPage = () => {
-  const { batchCode } = useParams();
+  const batchCode = useParams().batchCode.toUpperCase();
   const navigate = useNavigate();
 
   const {
@@ -25,7 +24,6 @@ const RecallPage = () => {
   } = useQuery({
     queryKey: ["recall", batchCode],
     queryFn: () => mockApi.getRecall(batchCode),
-    retry: 1,
   });
 
   if (isLoading) {
@@ -50,15 +48,18 @@ const RecallPage = () => {
         <div className="max-w-4xl mx-auto">
           <div className="text-center py-16">
             <AlertTriangle className="h-16 w-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold text-earth-900 mb-4">
-              Error Loading Recall Information
-            </h2>
-            <p className="text-earth-600 mb-8">
-              There was an error loading recall information for batch "
-              {batchCode}".
+            <h1 className="text-2xl font-semibold text-earth-900 mb-4">
+              Batch Not Found
+            </h1>
+            <p className="text-gray-600 mb-8">
+              We have no record of batch "{batchCode}", so its recall status is
+              unknown. Please check the code and try again.
             </p>
-            <div className="flex gap-4 justify-center">
-              <Button onClick={() => navigate("/")}>Go Home</Button>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Button onClick={() => navigate("/scan")}>Scan Again</Button>
+              <Button variant="outline" onClick={() => navigate("/")}>
+                Go Home
+              </Button>
             </div>
           </div>
         </div>
@@ -76,22 +77,25 @@ const RecallPage = () => {
           <Button
             variant="ghost"
             onClick={() => navigate("/")}
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-2 !px-3 sm:!px-6"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back to Home</span>
+            <span className="sm:hidden">Home</span>
+            <span className="hidden sm:inline">Back to Home</span>
           </Button>
           <div className="text-center">
             <h1 className="text-2xl font-display font-bold text-earth-900">
               Recall Check
             </h1>
-            <p className="text-earth-600">Batch: {batchCode}</p>
+            <p className="text-gray-600">Batch: {batchCode}</p>
           </div>
-          <div className="w-32"></div> {/* Spacer for centering */}
+          <div className="w-16 sm:w-32"></div> {/* Spacer for centering */}
         </div>
 
         {/* Main Content */}
         <div className="space-y-8">
+          <SampleDataNote />
+
           {/* Status Card */}
           <Card
             className={
@@ -145,26 +149,22 @@ const RecallPage = () => {
                 <div className="space-y-6">
                   <div>
                     <h3 className="font-medium text-earth-900 mb-2">Product</h3>
-                    <p className="text-earth-600">{recall.herbName}</p>
+                    <p className="text-gray-600">{recall.herbName}</p>
                   </div>
 
                   <div>
                     <h3 className="font-medium text-earth-900 mb-2">
                       Recall Reason
                     </h3>
-                    <p className="text-earth-600">{recall.recallReason}</p>
+                    <p className="text-gray-600">{recall.recallReason}</p>
                   </div>
 
                   <div>
                     <h3 className="font-medium text-earth-900 mb-2">
                       Recall Date
                     </h3>
-                    <p className="text-earth-600">
-                      {new Date(recall.recallDate).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
+                    <p className="text-gray-600">
+                      {formatDate(recall.recallDate)}
                     </p>
                   </div>
 
@@ -172,7 +172,7 @@ const RecallPage = () => {
                     <h3 className="font-medium text-earth-900 mb-2">
                       Affected Products
                     </h3>
-                    <ul className="list-disc list-inside text-earth-600 space-y-1">
+                    <ul className="list-disc list-inside text-gray-600 space-y-1">
                       {recall.affectedProducts.map((product, index) => (
                         <li key={index}>{product}</li>
                       ))}
@@ -183,41 +183,7 @@ const RecallPage = () => {
                     <h3 className="font-medium text-earth-900 mb-2">
                       Instructions
                     </h3>
-                    <p className="text-earth-600">{recall.instructions}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Contact Information */}
-          {isRecalled && (
-            <Card>
-              <CardHeader>
-                <h2 className="text-xl font-semibold text-earth-900">
-                  Contact Information
-                </h2>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <Phone className="h-5 w-5 text-earth-600" />
-                    <div>
-                      <p className="font-medium text-earth-900">
-                        Recall Hotline
-                      </p>
-                      <p className="text-earth-600">{recall.contactInfo}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-3">
-                    <Mail className="h-5 w-5 text-earth-600" />
-                    <div>
-                      <p className="font-medium text-earth-900">
-                        Email Support
-                      </p>
-                      <p className="text-earth-600">recalls@rootstory.com</p>
-                    </div>
+                    <p className="text-gray-600">{recall.instructions}</p>
                   </div>
                 </div>
               </CardContent>
@@ -231,75 +197,20 @@ const RecallPage = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {isRecalled ? (
-                  <>
-                    <Button
-                      variant="danger"
-                      onClick={async () => {
-                        try {
-                          if (navigator.clipboard && navigator.clipboard.writeText) {
-                            await navigator.clipboard.writeText(recall.contactInfo);
-                            toast.success("Contact information copied to clipboard");
-                          } else {
-                            // Fallback for older browsers
-                            const textArea = document.createElement('textarea');
-                            textArea.value = recall.contactInfo;
-                            document.body.appendChild(textArea);
-                            textArea.select();
-                            document.execCommand('copy');
-                            document.body.removeChild(textArea);
-                            toast.success("Contact information copied to clipboard");
-                          }
-                        } catch (error) {
-                          console.error("Failed to copy to clipboard:", error);
-                          toast.error("Failed to copy to clipboard");
-                        }
-                      }}
-                      className="w-full flex items-center justify-center space-x-2"
-                    >
-                      <Phone className="h-4 w-4" />
-                      <span>Copy Contact Info</span>
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        try {
-                          const subject = `Recall Inquiry - Batch ${batchCode}`;
-                          const body = `I have a product from batch ${batchCode} and need assistance with the recall.`;
-                          const mailtoUrl = `mailto:recalls@rootstory.com?subject=${encodeURIComponent(
-                            subject
-                          )}&body=${encodeURIComponent(body)}`;
-                          
-                          window.open(mailtoUrl);
-                        } catch (error) {
-                          console.error("Error opening email client:", error);
-                          // Fallback: copy email address to clipboard
-                          navigator.clipboard?.writeText('recalls@rootstory.com');
-                        }
-                      }}
-                      className="w-full flex items-center justify-center space-x-2"
-                    >
-                      <Mail className="h-4 w-4" />
-                      <span>Send Email</span>
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate("/")}
-                    className="w-full"
-                  >
-                    Continue Shopping
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  onClick={() => navigate(`/product/${batchCode}`)}
+                  className="w-full"
+                >
+                  View Product Journey
+                </Button>
 
                 <Button
                   variant="ghost"
                   onClick={() => navigate("/scan")}
                   className="w-full flex items-center justify-center space-x-2"
                 >
-                  <ExternalLink className="h-4 w-4" />
+                  <QrCode className="h-4 w-4" />
                   <span>Check Another Product</span>
                 </Button>
               </div>

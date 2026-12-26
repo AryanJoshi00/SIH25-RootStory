@@ -2,17 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin } from "lucide-react";
-
-// Fix for default markers in Leaflet
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
+import { formatDate } from "../lib/utils";
 
 const GeoMap = ({ events = [], className = "" }) => {
   const mapRef = useRef(null);
@@ -22,12 +12,16 @@ const GeoMap = ({ events = [], className = "" }) => {
     if (!mapRef.current || events.length === 0) return;
 
     // Initialize map
-    const map = L.map(mapRef.current).setView([20.5937, 78.9629], 5); // Center on India
+    const map = L.map(mapRef.current, {
+      scrollWheelZoom: false, // keep page scrolling usable over the map
+      dragging: !L.Browser.mobile, // on phones, pinch to move and zoom
+    }).setView([20.5937, 78.9629], 5); // Center on India
     mapInstanceRef.current = map;
 
     // Add tile layer
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
+      attribution:
+        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
     // Create custom icons for different roles
@@ -93,6 +87,8 @@ const GeoMap = ({ events = [], className = "" }) => {
       if (event.lat && event.lng) {
         const marker = L.marker([event.lat, event.lng], {
           icon: createCustomIcon(event.role, getRoleColor(event.role)),
+          alt: `${event.role}: ${event.locationName}`,
+          title: `${event.role}: ${event.locationName}`,
         }).addTo(map);
 
         // Add popup with event details
@@ -100,9 +96,7 @@ const GeoMap = ({ events = [], className = "" }) => {
           <div class="p-2">
             <div class="font-semibold text-sm mb-1">${event.role}</div>
             <div class="text-xs text-gray-600 mb-1">${event.locationName}</div>
-            <div class="text-xs text-gray-500">${new Date(
-              event.date
-            ).toLocaleDateString()}</div>
+            <div class="text-xs text-gray-500">${formatDate(event.date)}</div>
             ${
               event.description
                 ? `<div class="text-xs text-gray-700 mt-1">${event.description}</div>`
@@ -118,12 +112,14 @@ const GeoMap = ({ events = [], className = "" }) => {
     // Fit map to show all markers
     if (markers.length > 0) {
       const group = new L.featureGroup(markers);
-      map.fitBounds(group.getBounds().pad(0.1));
+      // No animation: leaving the page mid-animation makes Leaflet throw
+      map.fitBounds(group.getBounds(), { padding: [40, 40], animate: false });
     }
 
     // Cleanup function
     return () => {
       if (mapInstanceRef.current) {
+        mapInstanceRef.current.stop();
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
@@ -137,7 +133,7 @@ const GeoMap = ({ events = [], className = "" }) => {
       >
         <div className="text-center">
           <MapPin className="h-8 w-8 text-earth-400 mx-auto mb-2" />
-          <p className="text-earth-600">No location data available</p>
+          <p className="text-gray-600">No location data available</p>
         </div>
       </div>
     );
@@ -145,9 +141,9 @@ const GeoMap = ({ events = [], className = "" }) => {
 
   return (
     <div
-      className={`rounded-lg overflow-hidden border border-earth-200 ${className}`}
+      className={`relative isolate z-0 rounded-lg overflow-hidden border border-earth-200 ${className}`}
     >
-      <div ref={mapRef} className="w-full h-64" />
+      <div ref={mapRef} className="w-full h-full" />
     </div>
   );
 };

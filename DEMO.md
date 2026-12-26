@@ -1,4 +1,4 @@
-# HerbTrace Demo Guide
+# RootStory Demo Guide
 
 ## 🚀 Quick Start
 
@@ -47,13 +47,13 @@ Try these sample product codes:
 ### 4. Recall Testing
 - **Safe Product**: Use any certified product code
 - **Recalled Product**: Use `D999XX` to see recall alert
-- **Recall Details**: Complete recall information and contact details
+- **Recall Details**: Reason, date, affected products and instructions
 
 ### 5. About Page
 - **Mission**: Project goals and vision
 - **Team**: Expert profiles
 - **Technology**: Tech stack overview
-- **Contact**: Support information
+- **Demo contents**: What the sample data covers
 
 ## 🎯 Key Features to Demo
 
@@ -77,7 +77,7 @@ Try these sample product codes:
 ### Recall System
 1. Go to `/recall/D999XX` to see recall alert
 2. Check `/recall/A123XY` to see safe status
-3. Test contact information copying
+3. Check `/recall/Z000ZZ` to see an unknown batch
 
 ### Mobile Experience
 1. Open developer tools

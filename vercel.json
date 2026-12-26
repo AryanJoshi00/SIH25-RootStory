@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/(scan|about|download)", "destination": "/index.html" },
+    { "source": "/(product|recall)/:code", "destination": "/index.html" }
+  ]
+}

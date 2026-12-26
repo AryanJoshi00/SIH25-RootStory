@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, Calendar, User, ChevronDown, ChevronUp } from 'lucide-react';
+import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatDate } from '../lib/utils';
 import Badge from './ui/Badge';
 import { Card, CardContent } from './ui/Card';
@@ -46,7 +46,7 @@ const EventTimeline = ({ events = [] }) => {
       <Card>
         <CardContent>
           <div className="text-center py-8">
-            <p className="text-earth-600">No events found for this product.</p>
+            <p className="text-gray-600">No events found for this product.</p>
           </div>
         </CardContent>
       </Card>
@@ -55,14 +55,14 @@ const EventTimeline = ({ events = [] }) => {
 
   return (
     <Card>
-      <CardContent>
-        <h3 className="text-lg font-semibold text-earth-900 mb-6">Product Journey</h3>
+      <CardContent className="pt-6">
+        <h2 className="text-lg font-semibold text-earth-900 mb-6">Product Journey</h2>
         <div className="space-y-4">
           {events.map((event, index) => (
             <div key={event.id} className="relative">
               {/* Timeline line */}
               {index < events.length - 1 && (
-                <div className="absolute left-6 top-12 w-0.5 h-16 bg-earth-200"></div>
+                <div className="absolute left-6 top-12 -bottom-4 w-0.5 bg-earth-200"></div>
               )}
               
               {/* Event content */}
@@ -77,18 +77,20 @@ const EventTimeline = ({ events = [] }) => {
                 {/* Event details */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Badge className={getRoleColor(event.role)}>
                         {event.role}
                       </Badge>
-                      <span className="text-sm text-earth-600">
+                      <span className="text-sm text-gray-600">
                         {formatDate(event.date)}
                       </span>
                     </div>
                     {event.details && (
                       <button
                         onClick={() => toggleEvent(event.id)}
-                        className="p-1 hover:bg-earth-100 rounded transition-colors"
+                        className="p-3 -my-2 -mr-2 hover:bg-earth-100 rounded transition-colors"
+                        aria-expanded={expandedEvent === event.id}
+                        aria-label={`Details for ${event.role} step`}
                       >
                         {expandedEvent === event.id ? (
                           <ChevronUp className="h-4 w-4" />
@@ -99,11 +101,11 @@ const EventTimeline = ({ events = [] }) => {
                     )}
                   </div>
                   
-                  <h4 className="text-base font-medium text-earth-900 mt-1">
+                  <h3 className="text-base font-medium text-earth-900 mt-1">
                     {event.description}
-                  </h4>
+                  </h3>
                   
-                  <div className="flex items-center text-sm text-earth-600 mt-2">
+                  <div className="flex items-center text-sm text-gray-600 mt-2">
                     <MapPin className="h-4 w-4 mr-1" />
                     {event.locationName}
                   </div>
@@ -111,7 +113,7 @@ const EventTimeline = ({ events = [] }) => {
                   {/* Expanded details */}
                   {expandedEvent === event.id && event.details && (
                     <div className="mt-3 p-3 bg-earth-50 rounded-lg">
-                      <p className="text-sm text-earth-700">{event.details}</p>
+                      <p className="text-sm text-gray-700">{event.details}</p>
                     </div>
                   )}
                 </div>

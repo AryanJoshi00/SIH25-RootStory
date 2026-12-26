@@ -10,7 +10,7 @@ const RootScrollbar = () => {
     const handleScroll = () => {
       const scrollTop = window.pageYOffset;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrolled = Math.min(scrollTop / docHeight, 1);
+      const scrolled = docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0;
       setScrollPercent(scrolled);
     };
 
@@ -57,7 +57,7 @@ const RootScrollbar = () => {
   }, [scrollPercent]);
 
   return (
-    <div className="root-scrollbar">
+    <div className="root-scrollbar" aria-hidden="true">
       <svg className="root-svg" viewBox="0 0 20 800" preserveAspectRatio="xMidYMin meet">
         <defs>
           {/* Main root gradient */}

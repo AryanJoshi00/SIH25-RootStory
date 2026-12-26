@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   QrCode,
   Shield,
   Map,
-  CheckCircle,
   ArrowRight,
   HelpCircle,
   Leaf,
@@ -15,9 +14,11 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import Button from "../components/ui/Button";
-import { Card, CardContent } from "../components/ui/Card";
+import Badge from "../components/ui/Badge";
+import { mockProducts } from "../data/mockData";
 
-const FeatureCard = ({ icon: Icon, title, description, delay = 0, gradient = "bg-gradient-herbal" }) => {
+const FeatureCard = ({ icon, title, description, delay = 0, gradient = "bg-gradient-herbal" }) => {
+  const Icon = icon;
   return (
     <div
       className="card p-8 text-center group hover:scale-105 transition-all duration-500"
@@ -36,105 +37,73 @@ const FeatureCard = ({ icon: Icon, title, description, delay = 0, gradient = "bg
 
 const HomePage = () => {
   const [openIndex, setOpenIndex] = useState(-1);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
   const navigate = useNavigate();
-
-  // Scroll to top on page load and refresh
-  useEffect(() => {
-    // Immediate scroll to top
-    window.scrollTo(0, 0);
-    
-    // Also scroll to top after a short delay to ensure it works
-    const timeoutId = setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 100);
-    
-    // Handle page refresh
-    const handleBeforeUnload = () => {
-      window.scrollTo(0, 0);
-    };
-    
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
 
   const features = [
     {
-      icon: Shield,
-      title: "React Frontend",
+      icon: QrCode,
+      title: "Quick Scan",
       description:
-        "Built with React for a modern, responsive user interface that provides seamless QR code scanning and real-time verification experiences.",
+        "Point your camera at the QR code on a pack, or type its code, to open the product's record.",
       delay: 0,
       gradient: "bg-gradient-to-br from-blue-500 to-blue-600",
     },
     {
       icon: Map,
-      title: "Node.js & Go Backend",
+      title: "Farm to Shelf",
       description:
-        "Powerful backend infrastructure using Node.js and Go programming language for high-performance data processing and API management.",
+        "Follow each stop, from the farmer to the distributor, on a timeline and a map.",
       delay: 200,
       gradient: "bg-gradient-to-br from-emerald-500 to-emerald-600",
     },
     {
-      icon: Lock,
-      title: "Blockchain & Docker",
+      icon: TestTube,
+      title: "Lab Results",
       description:
-        "Secure blockchain implementation with Docker containerization ensuring tamper-proof records and scalable deployment across environments.",
+        "See each test, its result and its limit: purity, pesticides, DNA, heavy metals and more.",
       delay: 400,
-      gradient: "bg-gradient-to-br from-slate-700 to-slate-800",
+      gradient: "bg-gradient-to-br from-amber-500 to-amber-600",
     },
     {
-      icon: TestTube,
-      title: "MongoDB & REST API",
+      icon: Lock,
+      title: "Blockchain Design",
       description:
-        "Robust data storage with MongoDB and seamless integration through REST APIs for comprehensive product traceability and lab certifications.",
+        "Each batch has its own hash, so in the full platform any change to a record would show.",
       delay: 600,
-      gradient: "bg-gradient-to-br from-amber-500 to-amber-600",
+      gradient: "bg-gradient-to-br from-slate-700 to-slate-800",
     },
   ];
 
   const faqs = [
     {
-      question: "How do QR codes verify authenticity?",
+      question: "Is this a live service?",
       answer:
-        "Each QR code contains a unique blockchain hash that links to immutable records of the product's journey. When you scan the code, our system verifies the hash against the blockchain, ensuring the product hasn't been tampered with and all provenance data is authentic.",
+        "No. RootStory is a prototype built for Smart India Hackathon 2025. The products, lab results, recalls and hashes are sample data, and no live blockchain or backend is connected.",
+      icon: HelpCircle,
+    },
+    {
+      question: "How would QR codes verify authenticity?",
+      answer:
+        "Each pack carries a code for its batch. Scanning it opens the batch record: where the herb was grown, who processed it and what the lab found. In the full platform, that record would be checked against a hash stored on a blockchain.",
       icon: QrCode,
     },
     {
-      question: "What tests are conducted in labs?",
+      question: "What lab tests can I see?",
       answer:
-        "Our certified laboratories conduct comprehensive tests including moisture content, pesticide residue analysis, DNA authentication, heavy metals testing, microbial contamination checks, and purity assessments. Each test follows international standards and results are permanently recorded on the blockchain.",
+        "The sample products show results such as moisture, pesticide residue, DNA authentication, heavy metals and microbial checks. Each one lists the measured value next to its limit.",
       icon: TestTube,
     },
     {
-      question: "How does blockchain ensure tamper-proof records?",
+      question: "How does a blockchain help prevent tampering?",
       answer:
-        "Blockchain technology creates an immutable ledger where each transaction is cryptographically linked to the previous one. Once data is recorded, it cannot be altered without changing all subsequent blocks, making it virtually impossible to tamper with product records. This ensures complete transparency and trust.",
+        "Each entry is cryptographically linked to the one before it. Changing an old entry breaks every link after it, so tampering is easy to spot.",
       icon: Shield,
     },
     {
       question: "What happens if a product is recalled?",
       answer:
-        "If a product is recalled, you'll receive immediate notifications through our platform. The recall information is instantly updated on the blockchain, and you can check the recall status of any batch using our recall checker. We provide detailed information about the reason for recall and recommended actions.",
+        "Its page shows a recall alert with the reason, the affected products and what to do next. Try the sample code D999XX to see one.",
       icon: AlertTriangle,
-    },
-    {
-      question: "How do I know the herbs are sustainably sourced?",
-      answer:
-        "Our sustainability score is calculated based on multiple factors including farming practices, water usage, carbon footprint, fair trade certification, and environmental impact. Each product displays a sustainability score from 0-100%, and you can view detailed sustainability metrics in the product traceability report.",
-      icon: Shield,
-    },
-    {
-      question: "Can I trust the blockchain data?",
-      answer:
-        "Yes, our blockchain is built on a decentralized network where multiple nodes verify each transaction. The data is cryptographically secured and cannot be modified once recorded. Additionally, all data points are cross-verified with physical documentation and lab reports, ensuring complete accuracy and trustworthiness.",
-      icon: Shield,
     },
   ];
 
@@ -142,52 +111,10 @@ const HomePage = () => {
     setOpenIndex(openIndex === index ? -1 : index);
   };
 
-  // Drag functionality for carousel
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setStartX(e.pageX - e.currentTarget.offsetLeft);
-    setScrollLeft(e.currentTarget.scrollLeft);
-  };
-
-  const handleMouseLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - e.currentTarget.offsetLeft;
-    const walk = (x - startX) * 2; // Scroll speed multiplier
-    e.currentTarget.scrollLeft = scrollLeft - walk;
-  };
-
-  // Touch support for mobile
-  const handleTouchStart = (e) => {
-    setIsDragging(true);
-    setStartX(e.touches[0].pageX - e.currentTarget.offsetLeft);
-    setScrollLeft(e.currentTarget.scrollLeft);
-  };
-
-  const handleTouchMove = (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    const x = e.touches[0].pageX - e.currentTarget.offsetLeft;
-    const walk = (x - startX) * 2;
-    e.currentTarget.scrollLeft = scrollLeft - walk;
-  };
-
-  const handleTouchEnd = () => {
-    setIsDragging(false);
-  };
-
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center bg-herb-50">
+      <section className="relative min-h-[calc(100vh-4rem)] py-16 flex items-center justify-center bg-herb-50 overflow-hidden">
         {/* Clean Background with Subtle Pattern */}
         <div className="absolute inset-0 bg-herb-50"></div>
 
@@ -239,7 +166,7 @@ const HomePage = () => {
         <div className="max-w-7xl mx-auto relative z-10 px-4">
           <div className="text-center max-w-5xl mx-auto">
             {/* Enhanced Typography with Text Shadow */}
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-black mb-8 text-herb-800 leading-tight md:whitespace-nowrap">
+            <h1 className="text-4xl md:text-5xl lg:text-7xl font-display font-black mb-8 text-herb-800 leading-tight md:whitespace-nowrap">
               <span className="block md:inline">Rooted.</span>
               <span className="block md:inline"> Verified.</span>
               <span className="block md:inline"> Authentic.</span>
@@ -249,8 +176,8 @@ const HomePage = () => {
               ✨ Every Herb Has a Story. Discover Yours.
             </p>
 
-            <p className="text-xl md:text-2xl text-herb-700 mb-12 leading-relaxed max-w-4xl mx-auto font-light">
-              Follow every step of your herb's journey transparent, traceable, and blockchain-backed.
+            <p className="text-xl md:text-2xl text-herb-800 mb-12 leading-relaxed max-w-4xl mx-auto font-light">
+              Follow every step of your herb's journey, from the farm to the shelf.
             </p>
 
             {/* Enhanced CTA Buttons */}
@@ -277,37 +204,37 @@ const HomePage = () => {
 
             {/* Enhanced Trust Indicators */}
             <div className="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-12">
-              <div className="flex flex-col items-center space-y-4 text-herb-700 group">
+              <div className="flex flex-col items-center space-y-4 text-herb-800 group">
                 <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
-                  <CheckCircle className="h-6 w-6 text-white" />
+                  <Map className="h-6 w-6 text-white" />
                 </div>
                 <div className="text-center">
                   <div className="font-semibold text-herb-800">
-                    100% Authentic
+                    Traceable Source
                   </div>
-                  <div className="text-sm text-herb-600">Verified Source</div>
+                  <div className="text-sm text-herb-800">Farm to shelf</div>
                 </div>
               </div>
-              <div className="flex flex-col items-center space-y-4 text-herb-700 group">
+              <div className="flex flex-col items-center space-y-4 text-herb-800 group">
                 <div className="w-12 h-12 bg-slate-700 rounded-full flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
                   <Shield className="h-6 w-6 text-white" />
                 </div>
                 <div className="text-center">
                   <div className="font-semibold text-herb-800">
-                    Blockchain Secured
+                    Tamper-Evident
                   </div>
-                  <div className="text-sm text-herb-600">Tamper-Proof</div>
+                  <div className="text-sm text-herb-800">Blockchain design</div>
                 </div>
               </div>
-              <div className="flex flex-col items-center space-y-4 text-herb-700 group">
+              <div className="flex flex-col items-center space-y-4 text-herb-800 group">
                 <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
                   <Leaf className="h-6 w-6 text-white" />
                 </div>
                 <div className="text-center">
                   <div className="font-semibold text-herb-800">
-                    Organic Certified
+                    Lab Tested
                   </div>
-                  <div className="text-sm text-herb-600">Premium Quality</div>
+                  <div className="text-sm text-herb-800">Results you can read</div>
                 </div>
               </div>
             </div>
@@ -323,9 +250,8 @@ const HomePage = () => {
               Why Choose RootStory?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              We combine ancient Ayurvedic wisdom with cutting-edge blockchain
-              technology to bring you the most trusted and transparent herbal
-              products.
+              See where a herb came from, who handled it and what the lab
+              found, all from one code on the pack.
             </p>
           </div>
 
@@ -348,245 +274,47 @@ const HomePage = () => {
       <section className="py-16 px-6 relative herbal-gradient-bg overflow-visible">
 
         <div className="max-w-7xl mx-auto relative z-10 overflow-visible">
-          <div className="text-center mb-20">
-            <h2 className="text-5xl font-display font-black mb-8 text-herb-900">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl md:text-5xl font-display font-black mb-6 text-herb-900">
               Try It Now
             </h2>
-            <p className="text-2xl text-herb-700 font-light">
-              Experience our blockchain-verified platform with these sample
-              products
+            <p className="text-xl md:text-2xl text-herb-800 font-light">
+              Open one of these sample products
             </p>
           </div>
 
-          {/* Horizontal Carousel */}
-          <div 
-            className={`carousel-container ${isDragging ? 'dragging' : ''}`}
-            onMouseDown={handleMouseDown}
-            onMouseLeave={handleMouseLeave}
-            onMouseUp={handleMouseUp}
-            onMouseMove={handleMouseMove}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-          >
-            {(() => {
-              const herbs = [
-              {
-                code: "A123XY",
-                name: "Ashwagandha",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                description: "Premium quality root extract",
-                  gradient: "from-herb-500 to-herb-600",
-              },
-              {
-                code: "B456YZ",
-                name: "Turmeric",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                description: "High curcumin content",
-                  gradient: "from-herb-500 to-herb-600",
-              },
-              {
-                code: "C789AB",
-                  name: "Neem",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Fresh leaf processing",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "D012CD",
-                  name: "Tulsi",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Holy basil extract",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "E345EF",
-                name: "Brahmi",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Memory enhancing herb",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "F678GH",
-                  name: "Ginger",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Digestive support root",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "G901IJ",
-                  name: "Amla",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Vitamin C rich fruit",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "H234KL",
-                  name: "Giloy",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Immunity booster vine",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "I567MN",
-                  name: "Shatavari",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Women's health herb",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "J890OP",
-                  name: "Triphala",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Three fruit blend",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "K123QR",
-                  name: "Moringa",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Superfood leaves",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "L456ST",
-                  name: "Fenugreek",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Blood sugar support",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "M789UV",
-                  name: "Aloe Vera",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Skin healing gel",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "N012WX",
-                  name: "Licorice",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Sweet root extract",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "O345YZ",
-                  name: "Cardamom",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Aromatic spice pods",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "P678AB",
-                  name: "Cinnamon",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Warm bark spice",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "Q901CD",
-                  name: "Clove",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Aromatic flower buds",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "R234EF",
-                  name: "Black Pepper",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Sharp spice berries",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "S567GH",
-                  name: "Cumin",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Earthy seed spice",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-                {
-                  code: "T890IJ",
-                  name: "Coriander",
-                  status: "Verified",
-                  statusColor: "bg-green-500",
-                  description: "Fresh leaf herb",
-                  gradient: "from-herb-500 to-herb-600",
-                },
-              ];
-              // Create infinite loop: duplicate the array for seamless scrolling
-              const duplicatedHerbs = [...herbs, ...herbs];
-              return duplicatedHerbs.map((product, index) => {
-                // Calculate the correct block number (1-20) regardless of which copy
-                const blockNumber = (index % herbs.length) + 1;
-                return (
-              <div
-                key={product.code}
-                className="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 hover:scale-105 transition-all duration-500 cursor-pointer group relative overflow-hidden min-w-[300px] shadow-xl"
-                onClick={() => navigate(`/product/${product.code}`)}
-                style={{ animationDelay: `${index * 0.2}s` }}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Object.values(mockProducts).map((product) => (
+              <Link
+                key={product.batchCode}
+                to={`/product/${product.batchCode}`}
+                className="bg-white/90 backdrop-blur-sm border border-white/20 rounded-2xl p-6 hover:scale-105 transition-all duration-500 group relative overflow-hidden shadow-xl"
               >
                 {/* Animated Border */}
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-herb-500/20 via-mint-500/20 to-amber-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-4">
-                    <div
-                      className={`w-16 h-16 bg-gradient-to-br ${product.gradient} rounded-xl flex items-center justify-center shadow-2xl group-hover:shadow-2xl transition-all duration-300 group-hover:scale-105`}
-                    >
+                    <div className="w-16 h-16 bg-gradient-to-br from-herb-500 to-herb-600 rounded-xl flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-105">
                       <QrCode className="h-8 w-8 text-white" />
                     </div>
-                    <div className="text-right">
-                      <div className="text-xs text-gray-500 font-mono">
-                        Block #{blockNumber}
-                      </div>
-                      <div className="text-xs text-gray-400">Verified</div>
-                    </div>
+                    <Badge status={product.batchStatus}>
+                      {product.batchStatus}
+                    </Badge>
                   </div>
 
                   <h3 className="text-xl font-bold text-gray-900 mb-2">
-                    {product.name}
+                    {product.herbName}
                   </h3>
                   <p className="text-gray-600 mb-3 font-mono text-sm">
-                    Code: {product.code}
+                    Code: {product.batchCode}
                   </p>
-                  <p className="text-gray-700 mb-4 text-sm">
-                    {product.description}
+                  <p className="text-gray-700 text-sm">
+                    From {product.events[0].locationName}
                   </p>
-
-                  <span
-                    className={`inline-block px-4 py-2 rounded-full text-xs font-semibold ${
-                      product.status === "Verified"
-                        ? "bg-green-500/20 text-green-600 border border-green-500/30"
-                        : "bg-amber-500/20 text-amber-600 border border-amber-500/30"
-                    }`}
-                  >
-                    {product.status}
-                  </span>
                 </div>
-              </div>
-              );
-              });
-            })()}
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -599,8 +327,7 @@ const HomePage = () => {
               Frequently Asked Questions
             </h2>
             <p className="text-xl text-gray-600">
-              Everything you need to know about RootStory's blockchain
-              verification system
+              How RootStory works, and what is real in this prototype
             </p>
           </div>
 
@@ -612,14 +339,16 @@ const HomePage = () => {
               return (
               <div
                 key={index}
-                  className="card border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-lg"
+                  className="card !p-2 sm:!p-6 border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-lg"
                 >
                   <button
                     onClick={() => toggleFAQ(index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-${index}`}
                     className="w-full px-4 py-4 text-left flex items-center justify-between group hover:bg-gray-50 transition-colors duration-200"
                   >
                     <div className="flex items-center space-x-4">
-                      <div className="w-10 h-10 bg-herbal-green/10 rounded-lg flex items-center justify-center group-hover:bg-herbal-green/20 transition-colors duration-200">
+                      <div className="flex-shrink-0 w-10 h-10 bg-herbal-green/10 rounded-lg flex items-center justify-center group-hover:bg-herbal-green/20 transition-colors duration-200">
                         <Icon className="w-5 h-5 text-herbal-green" />
                     </div>
                       <h3 className="text-lg font-nunito font-semibold text-gray-900 group-hover:text-herbal-green transition-colors duration-200">
@@ -627,19 +356,21 @@ const HomePage = () => {
                     </h3>
                     </div>
                     <ChevronDown
-                      className={`w-5 h-5 text-gray-500 transition-transform duration-300 ${
+                      className={`flex-shrink-0 w-5 h-5 text-gray-500 transition-transform duration-300 ${
                         isOpen ? "rotate-180 text-herbal-green" : ""
                       }`}
                     />
                   </button>
 
                   <div
+                    id={`faq-${index}`}
+                    inert={!isOpen}
                     className={`overflow-hidden transition-all duration-300 ${
                       isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
                     }`}
                   >
                     <div className="px-4 pb-4">
-                      <div className="pl-14">
+                      <div className="sm:pl-14">
                         <p className="text-gray-600 leading-relaxed">
                       {faq.answer}
                     </p>
@@ -653,26 +384,22 @@ const HomePage = () => {
 
           {/* Additional Help */}
           <div className="mt-12 text-center">
-            <div className="rounded-2xl p-8 text-white" style={{ backgroundImage: 'linear-gradient(135deg, #3E8E63 0%, #22C55E 100%)' }}>
+            <div className="rounded-2xl p-8 text-white" style={{ backgroundImage: 'linear-gradient(135deg, #1A6932 0%, #228344 100%)' }}>
               <h3 className="text-2xl font-nunito font-bold mb-4">
                 Still have questions?
               </h3>
-              <p className="text-white/90 mb-6">
-                Our support team is here to help you understand our platform and
-                verify your products.
+              <p className="text-white mb-6">
+                The code is open source. Ask a question or report a problem on
+                GitHub.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
-                  href="mailto:support@rootstory.com"
-                  className="bg-white text-herbal-green px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-300"
+                  href="https://github.com/AryanJoshi00/SIH25-RootStory/issues"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-white text-herb-800 px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-300"
                 >
-                  Contact Support
-                </a>
-                <a
-                  href="tel:+91-800-123-4567"
-                  className="bg-transparent border-2 border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-herbal-green transition-colors duration-300"
-                >
-                  Call Us
+                  Ask on GitHub
                 </a>
               </div>
             </div>

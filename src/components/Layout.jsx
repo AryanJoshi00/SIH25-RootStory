@@ -1,11 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, QrCode, Home, Info, Smartphone } from "lucide-react";
-import Button from "./ui/Button";
 import logo from "../assets/logo.png";
 import RootScrollbar from "./RootScrollbar";
 
-const Layout = ({ children, isLoading }) => {
+const REPO_URL = "https://github.com/AryanJoshi00/SIH25-RootStory";
+
+const getTitle = (pathname) => {
+  const [page, code] = pathname.split("/").filter(Boolean);
+  const titles = {
+    scan: "Scan QR Code",
+    about: "About",
+    download: "Mobile App",
+    product: code && `Product ${code.toUpperCase()}`,
+    recall: code && `Recall Check ${code.toUpperCase()}`,
+  };
+  if (!page) return "RootStory | Trace Ayurvedic herbs from farm to shelf";
+  return `${titles[page] || "Page Not Found"} | RootStory`;
+};
+
+const Layout = ({ children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -18,35 +32,42 @@ const Layout = ({ children, isLoading }) => {
 
   const isActive = (path) => location.pathname === path;
 
-  const handleNavClick = () => {
-    // Immediate scroll to top
+  useEffect(() => {
     window.scrollTo(0, 0);
-    // Also try smooth scroll as backup
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 10);
-  };
+    document.title = getTitle(location.pathname);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const closeOnEscape = (e) => e.key === "Escape" && setIsMobileMenuOpen(false);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isMobileMenuOpen]);
 
   return (
     <div className="min-h-screen">
-      {/* Root Scrollbar - Hidden during loading */}
-      {!isLoading && <RootScrollbar />}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-white focus:text-herb-800 focus:px-4 focus:py-3 focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to content
+      </a>
+      <RootScrollbar />
       
-      {/* Header - Hidden during loading */}
-      {!isLoading && (
-        <header className="bg-white shadow-lg border-b border-herb-200/30 fixed top-0 left-0 right-0 z-50">
+      {/* Header */}
+      <header className="bg-white shadow-lg border-b border-herb-200/30 fixed top-0 left-0 right-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center h-16">
             {/* Logo */}
             <div className="flex-1">
-              <Link to="/" onClick={handleNavClick} className="flex items-center space-x-3">
+              <Link to="/" className="flex items-center space-x-3">
                 <img 
                   src={logo} 
                   alt="RootStory Logo" 
                   className="w-12 h-12 border-2 border-black rounded-xl"
                 />
                 <div>
-                  <span className="text-2xl font-display font-bold text-herb-700">
+                  <span className="text-2xl font-display font-bold text-herb-800">
                     RootStory
                   </span>
                 </div>
@@ -54,18 +75,18 @@ const Layout = ({ children, isLoading }) => {
             </div>
 
             {/* Desktop Navigation - Centered */}
-            <nav className="hidden md:flex space-x-8">
+            <nav aria-label="Main" className="hidden md:flex lg:space-x-8">
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.name}
                     to={item.href}
-                    onClick={handleNavClick}
-                    className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={`flex items-center space-x-2 px-3 lg:px-4 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
                       isActive(item.href)
-                        ? "bg-gradient-to-r from-herb-100 to-mint-100 text-herb-700 shadow-md"
-                        : "text-herb-600 hover:text-herb-900 hover:bg-gradient-to-r hover:from-herb-50 hover:to-mint-50 hover:shadow-sm"
+                        ? "bg-gradient-to-r from-herb-100 to-mint-100 text-herb-800 shadow-md"
+                        : "text-herb-800 hover:text-herb-900 hover:bg-gradient-to-r hover:from-herb-50 hover:to-mint-50 hover:shadow-sm"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -79,7 +100,10 @@ const Layout = ({ children, isLoading }) => {
             <div className="flex-1 flex justify-end">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg hover:bg-earth-100 transition-colors"
+                className="md:hidden p-3 rounded-lg hover:bg-earth-100 transition-colors"
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
               >
                 {isMobileMenuOpen ? (
                   <X className="h-6 w-6" />
@@ -93,7 +117,11 @@ const Layout = ({ children, isLoading }) => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-herb-200 bg-white shadow-lg">
+          <nav
+            id="mobile-menu"
+            aria-label="Main"
+            className="md:hidden border-t border-herb-200 bg-white shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto"
+          >
             <div className="px-6 py-4 space-y-2">
               {navigation.map((item) => {
                 const Icon = item.icon;
@@ -101,14 +129,12 @@ const Layout = ({ children, isLoading }) => {
                   <Link
                     key={item.name}
                     to={item.href}
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      handleNavClick();
-                    }}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className={`flex items-center space-x-4 px-4 py-4 rounded-xl text-base font-medium transition-all duration-200 ${
                       isActive(item.href)
-                        ? "bg-gradient-to-r from-herb-100 to-mint-100 text-herb-700 shadow-md"
-                        : "text-herb-600 hover:text-herb-900 hover:bg-gradient-to-r hover:from-herb-50 hover:to-mint-50 hover:shadow-sm"
+                        ? "bg-gradient-to-r from-herb-100 to-mint-100 text-herb-800 shadow-md"
+                        : "text-herb-800 hover:text-herb-900 hover:bg-gradient-to-r hover:from-herb-50 hover:to-mint-50 hover:shadow-sm"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -117,17 +143,15 @@ const Layout = ({ children, isLoading }) => {
                 );
               })}
             </div>
-          </div>
+          </nav>
         )}
-        </header>
-      )}
+      </header>
 
       {/* Main Content */}
-      <main className={`flex-1 ${!isLoading ? 'pt-16' : ''}`}>{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 pt-16 focus:outline-none">{children}</main>
 
-      {/* Footer - Hidden during loading */}
-      {!isLoading && (
-        <footer className="bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 border-t border-slate-600/20 mt-0 backdrop-blur-sm relative overflow-hidden">
+      {/* Footer */}
+      <footer className="bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 border-t border-slate-600/20 mt-0 backdrop-blur-sm relative overflow-hidden">
         {/* Subtle Background Pattern */}
         <div className="absolute inset-0 opacity-3">
           <div
@@ -154,20 +178,9 @@ const Layout = ({ children, isLoading }) => {
                 </span>
               </div>
               <p className="text-slate-300 text-base leading-relaxed mb-6 max-w-md">
-                No ayurphobia, only RootStory. Transparent, blockchain-verified
-                provenance for Ayurvedic herbs with cutting-edge technology.
+                No ayurphobia, only RootStory. A prototype for tracing Ayurvedic
+                herbs from farm to shelf.
               </p>
-              <div className="flex space-x-4">
-                <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center hover:bg-slate-600 transition-colors cursor-pointer">
-                  <span className="text-xs text-slate-300">f</span>
-                </div>
-                <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center hover:bg-slate-600 transition-colors cursor-pointer">
-                  <span className="text-xs text-slate-300">t</span>
-                </div>
-                <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center hover:bg-slate-600 transition-colors cursor-pointer">
-                  <span className="text-xs text-slate-300">in</span>
-                </div>
-              </div>
             </div>
 
             {/* Quick Links */}
@@ -175,83 +188,74 @@ const Layout = ({ children, isLoading }) => {
               <h3 className="text-lg font-semibold text-white mb-6">
                 Quick Links
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-1">
                 <Link
                   to="/scan"
-                  className="block text-slate-300 hover:text-white transition-colors text-sm"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
                 >
                   Scan QR Code
                 </Link>
                 <Link
                   to="/about"
-                  className="block text-slate-300 hover:text-white transition-colors text-sm"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
                 >
                   About Us
                 </Link>
                 <Link
                   to="/download"
-                  className="block text-slate-300 hover:text-white transition-colors text-sm"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
                 >
-                  Download App
+                  Mobile App
                 </Link>
                 <Link
                   to="/recall/D999XX"
-                  className="block text-slate-300 hover:text-white transition-colors text-sm"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
                 >
                   Recall Check
                 </Link>
                 <Link
                   to="/"
-                  onClick={handleNavClick}
-                  className="block text-slate-300 hover:text-white transition-colors text-sm"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
                 >
                   Home
                 </Link>
               </div>
             </div>
 
-            {/* Contact Info */}
+            {/* Project */}
             <div>
-              <h3 className="text-lg font-semibold text-white mb-6">Contact</h3>
-              <div className="space-y-3 text-sm text-slate-300">
-                <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
-                  <span>info@rootstory.com</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 bg-emerald-500 rounded-full"></div>
-                  <span>+91 98765 43210</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className="w-4 h-4 bg-amber-500 rounded-full"></div>
-                  <span>24/7 Support</span>
-                </div>
+              <h3 className="text-lg font-semibold text-white mb-6">Project</h3>
+              <div className="space-y-1">
+                <a
+                  href={REPO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
+                >
+                  Source code on GitHub
+                </a>
+                <a
+                  href={`${REPO_URL}/issues`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block py-2.5 text-slate-300 hover:text-white transition-colors text-sm"
+                >
+                  Report a problem
+                </a>
               </div>
             </div>
           </div>
 
           <div className="border-t border-slate-700/50 mt-12 pt-8">
             <div className="text-center">
-              <p className="text-sm text-slate-400 mb-4">
-                © 2025 ROOTSTORY. All rights reserved. Built with ❤️ for SIH
-                Hackathon 2025.
+              <p className="text-sm text-slate-400">
+                © 2025 ROOTSTORY. Built with ❤️ for Smart India Hackathon 2025.
+                All products and results shown are sample data.
               </p>
-              <div className="flex justify-center space-x-6 text-sm text-slate-400">
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Privacy Policy
-                </span>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Terms of Service
-                </span>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Cookie Policy
-                </span>
-              </div>
             </div>
           </div>
         </div>
-        </footer>
-      )}
+      </footer>
     </div>
   );
 };
